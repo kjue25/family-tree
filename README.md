@@ -30,6 +30,7 @@ table and the bucket. Public signups are disabled.
 - `npm install` — install dependencies (first run)
 - `npm run dev` — local dev server
 - `npm run build` / `npm run preview` — production build + check
+- `npm test` — unit tests for the graph logic (Node's built-in runner)
 
 ## How it works
 
@@ -42,11 +43,14 @@ table and the bucket. Public signups are disabled.
 - `src/components/PhotoGallery.jsx` / `AudioList.jsx` — render a person's
   photos and interview recordings from signed URLs
 - `src/lib/supabase.js` — the client (config via `.env`)
+- `src/lib/useFamilyData.js` — THE data layer: every table/storage
+  read + write lives in this hook (DB-first: state updates only after
+  the write succeeds)
 - `src/components/LoginGate.jsx` — the password screen (shared login;
   email from `.env`)
-- `src/App.jsx` — tracks the auth session, gates everything behind it,
-  loads people + relationships on login; all mutations write to Supabase
-  first, then update local state
+- `src/components/ConnectionsEditor.jsx` — relationships section of the
+  edit page (list, remove, add)
+- `src/App.jsx` — auth gate (UX only; RLS is the lock), page shell, routes
 - `src/data/family.js` — reference copy of the data shape (no longer imported)
 - `src/lib/graph.js` — pure graph logic: one-degree relatives, generation
   layout, conversion to React Flow nodes/edges

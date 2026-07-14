@@ -64,7 +64,7 @@ function MediaUploader({
   }
 
   return (
-    <section className="connections">
+    <section className="editSection">
       <h3>{label}</h3>
 
       {items.length === 0 && (

@@ -316,7 +316,9 @@ body {
 
 /* ---------- connections editor ---------- */
 
-.connections {
+/* Shared frame for each section on the edit page (connections, photos,
+   recordings, future stories). */
+.editSection {
   margin-top: 2.5rem;
   border-top: 1px solid var(--line);
   padding-top: 1rem;

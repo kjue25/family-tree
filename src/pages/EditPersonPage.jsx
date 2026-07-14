@@ -1,18 +1,11 @@
 import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import ConnectionsEditor from "../components/ConnectionsEditor.jsx";
 import MediaUploader from "../components/MediaUploader.jsx";
 
-// Edit an existing person: biographical fields, plus managing their
-// connections (add or remove relationships) without leaving the page.
-// Field edits apply on Save; connection changes apply immediately.
-
-function describeRelationship(rel, personId, people) {
-  const otherId = rel.a === personId ? rel.b : rel.a;
-  const other = people.find((p) => p.id === otherId);
-  const name = other ? other.name : "(unknown)";
-  if (rel.type === "spouse") return `spouse of ${name}`;
-  return rel.a === personId ? `parent of ${name}` : `child of ${name}`;
-}
+// The edit page is a table of contents: details form, then self-contained
+// section components (connections, photos, recordings — stories to come in
+// Phase 5). Field edits apply on Save; section changes apply immediately.
 
 function EditPersonPage({
   people,
@@ -31,13 +24,14 @@ function EditPersonPage({
   // useState initializers run only on first render, so the form starts
   // prefilled with the person's current values and edits live in state
   // until Save. (?? "" because optional fields may be absent.)
+  // NOTE: this also means the component must be remounted if the :id ever
+  // changes while it's on screen — App's route wrapper handles that with
+  // a key={id}.
   const [name, setName] = useState(person?.name ?? "");
   const [born, setBorn] = useState(person?.born ?? "");
   const [died, setDied] = useState(person?.died ?? "");
   const [birthplace, setBirthplace] = useState(person?.birthplace ?? "");
   const [bio, setBio] = useState(person?.bio ?? "");
-  const [relType, setRelType] = useState("");
-  const [relPersonId, setRelPersonId] = useState("");
 
   if (!person) {
     return (
@@ -48,13 +42,7 @@ function EditPersonPage({
     );
   }
 
-  // This person's relationships. Rows now come from the database, which
-  // gives every relationship a real id — removal targets that.
-  const myRelationships = relationships.filter(
-    (rel) => rel.a === id || rel.b === id
-  );
-
-  const otherPeople = people.filter((p) => p.id !== id);
+  const myMedia = media.filter((m) => m.person_id === id);
 
   async function handleSave(e) {
     e.preventDefault();
@@ -74,24 +62,6 @@ function EditPersonPage({
       alert(`Couldn't save: ${err.message}`);
     }
   }
-
-  async function handleAddRelationship() {
-    if (!relType || !relPersonId) return; // both placeholders must be replaced
-    try {
-      if (relType === "childOf")
-        await onAddRelationship({ a: relPersonId, b: id, type: "parent" });
-      if (relType === "parentOf")
-        await onAddRelationship({ a: id, b: relPersonId, type: "parent" });
-      if (relType === "spouseOf")
-        await onAddRelationship({ a: id, b: relPersonId, type: "spouse" });
-      setRelType("");
-      setRelPersonId("");
-    } catch (err) {
-      alert(`Couldn't add connection: ${err.message}`);
-    }
-  }
-
-  const myMedia = media.filter((m) => m.person_id === id);
 
   return (
     <main className="page">
@@ -154,74 +124,13 @@ function EditPersonPage({
         </div>
       </form>
 
-      <section className="connections">
-        <h3>Connections</h3>
-
-        {myRelationships.length === 0 && (
-          <p className="placeholder">
-            Not connected to anyone yet — this person floats beside the tree
-            until you add a connection below.
-          </p>
-        )}
-
-        <ul className="relList">
-          {myRelationships.map((rel) => (
-            <li key={rel.id} className="relRow">
-              <span>{describeRelationship(rel, id, people)}</span>
-              <button
-                type="button"
-                className="removeBtn"
-                onClick={() =>
-                  onRemoveRelationship(rel.id).catch((err) =>
-                    alert(`Couldn't remove: ${err.message}`)
-                  )
-                }
-              >
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        <div className="addRelBlock">
-          <h4>Add a connection</h4>
-          <div className="addRelSelects">
-            <select
-              value={relType}
-              onChange={(e) => setRelType(e.target.value)}
-              className={relType === "" ? "placeholderShown" : ""}
-            >
-              <option value="" disabled>
-                choose relationship
-              </option>
-              <option value="childOf">child of…</option>
-              <option value="parentOf">parent of…</option>
-              <option value="spouseOf">spouse of…</option>
-            </select>
-            <select
-              value={relPersonId}
-              onChange={(e) => setRelPersonId(e.target.value)}
-              className={relPersonId === "" ? "placeholderShown" : ""}
-            >
-              <option value="" disabled>
-                choose someone
-              </option>
-              {otherPeople.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button
-            type="button"
-            className="uploadBtn"
-            onClick={handleAddRelationship}
-          >
-            Add connection
-          </button>
-        </div>
-      </section>
+      <ConnectionsEditor
+        personId={id}
+        people={people}
+        relationships={relationships}
+        onAddRelationship={onAddRelationship}
+        onRemoveRelationship={onRemoveRelationship}
+      />
 
       <MediaUploader
         personId={id}
