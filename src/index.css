@@ -549,6 +549,12 @@ body {
   color: var(--ink);
 }
 
+.dangerZone {
+  margin-top: 3rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+}
+
 /* ---------- uniform control sizing ----------
    Every button-shaped control shares one decided height; colors and
    borders stay per-class. Kept LAST in the file so it wins order ties

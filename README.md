@@ -65,9 +65,21 @@ table and the bucket. Public signups are disabled.
 3. ~~Auth: single shared login + row-level security so the database
    enforces privacy~~
 4. ~~Media: private storage bucket for photos + interview audio, rendered
-   via signed URLs; uploads/deletes on the Edit page~~ ← you are here
-5. Editing polish: edit existing people, add stories via UI
-6. Deploy: Vercel + `family.kyliejue.com` (CNAME in Squarespace), invite family
+   via signed URLs; uploads/deletes on the Edit page~~
+5. Editing polish: add/edit stories via the UI ← next up
+6. ~~Deploy: Vercel + `family.kyliejue.com` (CNAME in Squarespace), invite
+   family~~
+
+## Deployment
+
+Live at family.kyliejue.com via Vercel; every push to `main` deploys.
+
+- Env vars (same three as `.env`) are set in Vercel → Settings →
+  Environment Variables. Changing them requires a redeploy — VITE_ vars
+  are baked in at build time.
+- `vercel.json` rewrites all paths to index.html (SPA routing);
+  `public/robots.txt` asks crawlers to skip the site entirely.
+- DNS: CNAME record `family` → Vercel, managed in Squarespace.
 
 ## Development notes
 First project experimenting with Claude Code.

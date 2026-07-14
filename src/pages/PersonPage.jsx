@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { relativesOf, siblingsOf } from "../lib/graph.js";
 import PhotoGallery from "../components/PhotoGallery.jsx";
 import AudioList from "../components/AudioList.jsx";
@@ -33,9 +33,24 @@ function RelativeList({ label, ids, people }) {
   );
 }
 
-function PersonPage({ people, relationships, media }) {
+function PersonPage({ people, relationships, media, onRemovePerson }) {
   const { id } = useParams();
+  const navigate = useNavigate();
   const person = people.find((p) => p.id === id);
+
+  async function handleDelete() {
+    const sure = confirm(
+      `Delete ${person.name} permanently?\n\nThis removes their photos, ` +
+        `recordings, connections, and page. It cannot be undone.`
+    );
+    if (!sure) return;
+    try {
+      await onRemovePerson(id);
+      navigate("/");
+    } catch (err) {
+      alert(`Couldn't delete: ${err.message}`);
+    }
+  }
 
   if (!person) {
     return (
@@ -128,6 +143,12 @@ function PersonPage({ people, relationships, media }) {
       <p>
         <Link to="/">← Back to the tree</Link>
       </p>
+
+      <section className="dangerZone">
+        <button type="button" className="removeBtn" onClick={handleDelete}>
+          Delete person
+        </button>
+      </section>
     </main>
   );
 }

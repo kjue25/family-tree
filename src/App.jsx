@@ -115,6 +115,31 @@ function App() {
     setRelationships(relationships.filter((r) => r.id !== relId));
   }
 
+  // Deleting a person: storage files first (SQL cascades clean up their
+  // relationships and media ROWS automatically, but storage is a separate
+  // system — files must be removed explicitly or they'd be orphaned),
+  // then the person row, then the local mirror.
+  async function removePerson(personId) {
+    const paths = media
+      .filter((m) => m.person_id === personId)
+      .map((m) => m.storage_path);
+    if (paths.length > 0) {
+      const { error: storageError } = await supabase.storage
+        .from("media")
+        .remove(paths);
+      if (storageError) throw storageError;
+    }
+
+    const { error } = await supabase.from("people").delete().eq("id", personId);
+    if (error) throw error;
+
+    setPeople(people.filter((p) => p.id !== personId));
+    setRelationships(
+      relationships.filter((r) => r.a !== personId && r.b !== personId)
+    );
+    setMedia(media.filter((m) => m.person_id !== personId));
+  }
+
   // Media uploads are a two-step write: the FILE goes to storage, then the
   // catalog ROW goes to the media table. Same DB-first discipline: state
   // updates only after both succeed.
@@ -218,6 +243,7 @@ function App() {
               people={people}
               relationships={relationships}
               media={media}
+              onRemovePerson={removePerson}
             />
           }
         />

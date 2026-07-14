@@ -40,7 +40,9 @@ function AddPersonPage({ people, onAdd }) {
 
     try {
       await onAdd(person, rels);
-      navigate(`/person/${person.id}`);
+      // Land on the EDIT page, where photos, recordings, and further
+      // connections are immediately addable — "create, then enrich."
+      navigate(`/person/${person.id}/edit`);
     } catch (err) {
       alert(`Couldn't save: ${err.message}`);
     }
@@ -121,6 +123,9 @@ function AddPersonPage({ people, onAdd }) {
         </fieldset>
 
         <button type="submit">Add to tree</button>
+        <p className="placeholder">
+          Photos and recordings can be added on the next screen.
+        </p>
       </form>
     </main>
   );

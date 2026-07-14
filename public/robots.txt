@@ -1,0 +1,5 @@
+# Private family site: nothing here is for crawlers, search or AI alike.
+# (Defense in depth — the data is behind auth regardless; this just asks
+# nicely that the login page not be indexed either.)
+User-agent: *
+Disallow: /
