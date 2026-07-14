@@ -4,8 +4,7 @@ Private family archive: an interactive tree where each person links to a page
 with their biography, photos, interview recordings, and stories.
 
 **Status: Phase 2** — data lives in Supabase. Access policies are still open
-(no login yet), so SAMPLE DATA ONLY until Phase 3 auth is in place. Keep this
-repo private regardless.
+(no login yet), so SAMPLE DATA ONLY until Phase 3 auth is in place.
 
 ## Setup
 
@@ -52,3 +51,6 @@ repo private regardless.
    signed URLs
 5. Editing polish: edit existing people, add stories via UI
 6. Deploy: Vercel + `family.kyliejue.com` (CNAME in Squarespace), invite family
+
+## Development notes
+First project experimenting with Claude Code.
