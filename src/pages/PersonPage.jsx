@@ -1,5 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import { relativesOf, siblingsOf } from "../lib/graph.js";
+import PhotoGallery from "../components/PhotoGallery.jsx";
+import AudioList from "../components/AudioList.jsx";
 
 // The dynamic route: /person/:id — useParams reads the :id segment.
 
@@ -31,7 +33,7 @@ function RelativeList({ label, ids, people }) {
   );
 }
 
-function PersonPage({ people, relationships }) {
+function PersonPage({ people, relationships, media }) {
   const { id } = useParams();
   const person = people.find((p) => p.id === id);
 
@@ -46,6 +48,11 @@ function PersonPage({ people, relationships }) {
 
   const { parents, children, spouses } = relativesOf(id, relationships);
   const { full, half, step } = siblingsOf(id, relationships);
+
+  const photos = media.filter((m) => m.person_id === id && m.kind === "photo");
+  const recordings = media.filter(
+    (m) => m.person_id === id && m.kind === "audio"
+  );
 
   return (
     <main className="page">
@@ -90,18 +97,20 @@ function PersonPage({ people, relationships }) {
 
       <section>
         <h3>Photos</h3>
-        <p className="placeholder">
-          Photos arrive in Phase 4 (Supabase storage). This section will render
-          a gallery from the person's photo list.
-        </p>
+        {photos.length > 0 ? (
+          <PhotoGallery photos={photos} />
+        ) : (
+          <p className="placeholder">No photos yet — add some via Edit.</p>
+        )}
       </section>
 
       <section>
         <h3>Interviews</h3>
-        <p className="placeholder">
-          Audio arrives in Phase 4: each recording becomes an
-          &lt;audio controls&gt; element fed by a signed URL.
-        </p>
+        {recordings.length > 0 ? (
+          <AudioList recordings={recordings} />
+        ) : (
+          <p className="placeholder">No recordings yet — add some via Edit.</p>
+        )}
       </section>
 
       {person.stories && person.stories.length > 0 && (

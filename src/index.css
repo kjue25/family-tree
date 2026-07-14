@@ -61,6 +61,71 @@ body {
   font-size: 1.15rem;
 }
 
+.signOutBtn {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.2rem 0.8rem;
+  cursor: pointer;
+}
+
+.signOutBtn:hover {
+  color: var(--ink);
+  border-color: var(--muted);
+}
+
+/* ---------- login gate ---------- */
+
+.loginGate {
+  max-width: 24rem;
+  margin: 18vh auto 0;
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.loginHint {
+  color: var(--muted);
+  margin: 0.75rem 0 1.5rem;
+}
+
+.loginForm {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.loginForm input {
+  font: inherit;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  flex: 1;
+}
+
+.loginForm button {
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  padding: 0.55rem 1.2rem;
+  cursor: pointer;
+}
+
+.loginForm button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.loginError {
+  color: #a33;
+  margin-top: 1rem;
+}
+
 /* ---------- tree canvas ---------- */
 
 .treeCanvas {
@@ -226,8 +291,27 @@ body {
   gap: 1.25rem;
 }
 
+/* Outline style for the details-save button: .addForm button (solid) would
+   otherwise win on specificity, so this more-specific rule overrides it. */
+.addForm button.uploadBtn {
+  background: none;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+}
+
+.addForm button.uploadBtn:hover {
+  background: var(--accent);
+  color: white;
+  filter: none;
+}
+
 .cancelLink {
   color: var(--muted);
+}
+
+.cancelLink:hover {
+  color: var(--ink);
+  text-decoration: underline;
 }
 
 /* ---------- connections editor ---------- */
@@ -236,6 +320,160 @@ body {
   margin-top: 2.5rem;
   border-top: 1px solid var(--line);
   padding-top: 1rem;
+}
+
+/* ---------- media (Phase 4) ---------- */
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+}
+
+.photoItem {
+  margin: 0;
+}
+
+.photoItem img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.photoItem figcaption {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+
+.photoLoading {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--line);
+}
+
+.audioList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.audioTitle {
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.audioItem audio {
+  width: 100%;
+}
+
+.uploadBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.uploadBlock > label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+
+.uploadBlock input[type="text"],
+.uploadBlock > label input {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.uploadBtn {
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.uploadBtn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.uploadBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cancelBtn {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+}
+
+.cancelBtn:hover {
+  color: var(--ink);
+  border-color: var(--muted);
+}
+
+.stagedCard {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.stagedInfo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.stagedSize {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.stagedPreview {
+  max-width: 240px;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.stagedAudio {
+  width: 100%;
+}
+
+.stagedCard label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+
+.stagedCard input {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
 }
 
 .relList {
@@ -274,25 +512,58 @@ body {
   flex-wrap: wrap;
 }
 
-.addRelRow select {
+.addRelBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-top: 1px dashed var(--line);
+  padding-top: 1rem;
+}
+
+.addRelBlock h4 {
+  font-size: 0.95rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.addRelSelects {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.addRelSelects select {
   font: inherit;
-  padding: 0.4rem 0.5rem;
   border: 1px solid #ccc;
   border-radius: 6px;
 }
 
-.addRelRow button {
-  font: inherit;
-  font-weight: 600;
-  color: var(--accent);
-  background: none;
-  border: 1.5px solid var(--accent);
-  border-radius: 6px;
-  padding: 0.4rem 1rem;
-  cursor: pointer;
+/* Placeholder state: gray while the disabled placeholder option is
+   selected; the real options in the opened list stay ink-colored. */
+.addRelSelects select.placeholderShown {
+  color: #999;
 }
 
-.addRelRow button:hover {
-  background: var(--accent);
-  color: white;
+.addRelSelects option {
+  color: var(--ink);
+}
+
+/* ---------- uniform control sizing ----------
+   Every button-shaped control shares one decided height; colors and
+   borders stay per-class. Kept LAST in the file so it wins order ties
+   against the per-class padding rules above. */
+
+.uploadBtn,
+.cancelBtn,
+.removeBtn,
+.editLink,
+.signOutBtn,
+.addRelSelects select,
+.formActions button {
+  height: 2.5rem;
+  padding: 0 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

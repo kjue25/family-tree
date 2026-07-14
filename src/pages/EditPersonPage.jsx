@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import MediaUploader from "../components/MediaUploader.jsx";
 
 // Edit an existing person: biographical fields, plus managing their
 // connections (add or remove relationships) without leaving the page.
@@ -16,9 +17,12 @@ function describeRelationship(rel, personId, people) {
 function EditPersonPage({
   people,
   relationships,
+  media,
   onSave,
   onAddRelationship,
   onRemoveRelationship,
+  onAddMedia,
+  onRemoveMedia,
 }) {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -32,7 +36,7 @@ function EditPersonPage({
   const [died, setDied] = useState(person?.died ?? "");
   const [birthplace, setBirthplace] = useState(person?.birthplace ?? "");
   const [bio, setBio] = useState(person?.bio ?? "");
-  const [relType, setRelType] = useState("childOf");
+  const [relType, setRelType] = useState("");
   const [relPersonId, setRelPersonId] = useState("");
 
   if (!person) {
@@ -72,7 +76,7 @@ function EditPersonPage({
   }
 
   async function handleAddRelationship() {
-    if (!relPersonId) return;
+    if (!relType || !relPersonId) return; // both placeholders must be replaced
     try {
       if (relType === "childOf")
         await onAddRelationship({ a: relPersonId, b: id, type: "parent" });
@@ -80,15 +84,23 @@ function EditPersonPage({
         await onAddRelationship({ a: id, b: relPersonId, type: "parent" });
       if (relType === "spouseOf")
         await onAddRelationship({ a: id, b: relPersonId, type: "spouse" });
+      setRelType("");
       setRelPersonId("");
     } catch (err) {
       alert(`Couldn't add connection: ${err.message}`);
     }
   }
 
+  const myMedia = media.filter((m) => m.person_id === id);
+
   return (
     <main className="page">
-      <h2>Edit {person.name}</h2>
+      <div className="pageHeaderRow">
+        <h2>Edit {person.name}</h2>
+        <Link to={`/person/${id}`} className="cancelLink">
+          Done editing
+        </Link>
+      </div>
 
       <form onSubmit={handleSave} className="addForm">
         <label>
@@ -136,10 +148,9 @@ function EditPersonPage({
         </label>
 
         <div className="formActions">
-          <button type="submit">Save changes</button>
-          <Link to={`/person/${id}`} className="cancelLink">
-            Cancel
-          </Link>
+          <button type="submit" className="uploadBtn">
+            Save details
+          </button>
         </div>
       </form>
 
@@ -172,28 +183,65 @@ function EditPersonPage({
           ))}
         </ul>
 
-        <div className="addRelRow">
-          <select value={relType} onChange={(e) => setRelType(e.target.value)}>
-            <option value="childOf">child of…</option>
-            <option value="parentOf">parent of…</option>
-            <option value="spouseOf">spouse of…</option>
-          </select>
-          <select
-            value={relPersonId}
-            onChange={(e) => setRelPersonId(e.target.value)}
-          >
-            <option value="">choose someone</option>
-            {otherPeople.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
+        <div className="addRelBlock">
+          <h4>Add a connection</h4>
+          <div className="addRelSelects">
+            <select
+              value={relType}
+              onChange={(e) => setRelType(e.target.value)}
+              className={relType === "" ? "placeholderShown" : ""}
+            >
+              <option value="" disabled>
+                choose relationship
               </option>
-            ))}
-          </select>
-          <button type="button" onClick={handleAddRelationship}>
+              <option value="childOf">child of…</option>
+              <option value="parentOf">parent of…</option>
+              <option value="spouseOf">spouse of…</option>
+            </select>
+            <select
+              value={relPersonId}
+              onChange={(e) => setRelPersonId(e.target.value)}
+              className={relPersonId === "" ? "placeholderShown" : ""}
+            >
+              <option value="" disabled>
+                choose someone
+              </option>
+              {otherPeople.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            className="uploadBtn"
+            onClick={handleAddRelationship}
+          >
             Add connection
           </button>
         </div>
       </section>
+
+      <MediaUploader
+        personId={id}
+        kind="photo"
+        label="Photos"
+        accept="image/*"
+        items={myMedia.filter((m) => m.kind === "photo")}
+        onAddMedia={onAddMedia}
+        onRemoveMedia={onRemoveMedia}
+      />
+
+      <MediaUploader
+        personId={id}
+        kind="audio"
+        label="Interview recordings"
+        accept="audio/*"
+        items={myMedia.filter((m) => m.kind === "audio")}
+        onAddMedia={onAddMedia}
+        onRemoveMedia={onRemoveMedia}
+      />
     </main>
   );
 }

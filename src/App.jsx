@@ -5,35 +5,63 @@ import TreePage from "./pages/TreePage.jsx";
 import PersonPage from "./pages/PersonPage.jsx";
 import AddPersonPage from "./pages/AddPersonPage.jsx";
 import EditPersonPage from "./pages/EditPersonPage.jsx";
+import LoginGate from "./components/LoginGate.jsx";
 
-// PHASE 2: the family lives in Supabase. State is a local mirror of the
-// database — every mutation writes to the DB first, and only updates the
-// mirror once the write succeeds (so the screen never shows something
-// the database refused).
+// PHASE 3: nothing renders (and nothing loads) without a session. The
+// database enforces this independently via RLS — the gate here is UX;
+// the policies are the lock.
+//
+// State remains a local mirror of the database: every mutation writes to
+// the DB first, and only updates the mirror once the write succeeds.
 
 function App() {
+  const [session, setSession] = useState(undefined); // undefined = still checking
   const [people, setPeople] = useState([]);
   const [relationships, setRelationships] = useState([]);
+  const [media, setMedia] = useState([]);
   const [status, setStatus] = useState("loading"); // loading | ready | error
 
-  // useEffect with [] = run once after the first render: fetch everything.
+  // Track the auth session: read the persisted one (supabase-js keeps it
+  // in localStorage, so reloads stay logged in), then subscribe to changes
+  // (login, logout, token refresh). The cleanup function unsubscribes —
+  // returned from useEffect, run when the component unmounts.
   useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange(
+      (_event, newSession) => setSession(newSession)
+    );
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  // Fetch the family — but only once logged in, and keyed on WHO is logged
+  // in rather than on the session object itself. Supabase mints a fresh
+  // session object on every token refresh (e.g. returning to the tab);
+  // depending on `session` directly would refetch on each one, flip status
+  // to "loading", and unmount the whole tree — destroying any in-progress
+  // form state. The user id only changes on actual login/logout.
+  const userId = session?.user?.id ?? null;
+
+  useEffect(() => {
+    if (!userId) return;
     async function load() {
-      const [p, r] = await Promise.all([
+      setStatus("loading");
+      const [p, r, m] = await Promise.all([
         supabase.from("people").select("*").order("name"),
         supabase.from("relationships").select("*"),
+        supabase.from("media").select("*").order("created_at"),
       ]);
-      if (p.error || r.error) {
-        console.error("Supabase load failed:", p.error ?? r.error);
+      if (p.error || r.error || m.error) {
+        console.error("Supabase load failed:", p.error ?? r.error ?? m.error);
         setStatus("error");
         return;
       }
       setPeople(p.data);
       setRelationships(r.data);
+      setMedia(m.data);
       setStatus("ready");
     }
     load();
-  }, []);
+  }, [userId]);
 
   async function addPerson(person, newRelationships) {
     const { data: insertedPerson, error } = await supabase
@@ -87,6 +115,58 @@ function App() {
     setRelationships(relationships.filter((r) => r.id !== relId));
   }
 
+  // Media uploads are a two-step write: the FILE goes to storage, then the
+  // catalog ROW goes to the media table. Same DB-first discipline: state
+  // updates only after both succeed.
+  async function addMedia(personId, kind, file, title) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `${personId}/${kind}/${crypto.randomUUID()}-${safeName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("media")
+      .upload(path, file);
+    if (uploadError) throw uploadError;
+
+    const { data, error } = await supabase
+      .from("media")
+      .insert({
+        person_id: personId,
+        kind,
+        storage_path: path,
+        title: title || null,
+      })
+      .select()
+      .single();
+    if (error) throw error;
+
+    setMedia([...media, data]);
+  }
+
+  async function removeMedia(item) {
+    const { error: storageError } = await supabase.storage
+      .from("media")
+      .remove([item.storage_path]);
+    if (storageError) throw storageError;
+
+    const { error } = await supabase.from("media").delete().eq("id", item.id);
+    if (error) throw error;
+
+    setMedia(media.filter((m) => m.id !== item.id));
+  }
+
+  // The gate: still checking → hold; no session → password screen.
+  if (session === undefined) {
+    return (
+      <main className="page">
+        <p className="placeholder">Checking access…</p>
+      </main>
+    );
+  }
+
+  if (!session) {
+    return <LoginGate />;
+  }
+
   if (status === "loading") {
     return (
       <main className="page">
@@ -117,6 +197,13 @@ function App() {
         <nav>
           <NavLink to="/">Tree</NavLink>
           <NavLink to="/add">Add person</NavLink>
+          <button
+            type="button"
+            className="signOutBtn"
+            onClick={() => supabase.auth.signOut()}
+          >
+            Sign out
+          </button>
         </nav>
       </header>
       <Routes>
@@ -126,7 +213,13 @@ function App() {
         />
         <Route
           path="/person/:id"
-          element={<PersonPage people={people} relationships={relationships} />}
+          element={
+            <PersonPage
+              people={people}
+              relationships={relationships}
+              media={media}
+            />
+          }
         />
         <Route
           path="/person/:id/edit"
@@ -134,9 +227,12 @@ function App() {
             <EditPersonPage
               people={people}
               relationships={relationships}
+              media={media}
               onSave={updatePerson}
               onAddRelationship={addRelationship}
               onRemoveRelationship={removeRelationship}
+              onAddMedia={addMedia}
+              onRemoveMedia={removeMedia}
             />
           }
         />
